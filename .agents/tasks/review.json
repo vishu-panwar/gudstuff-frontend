@@ -1,0 +1,10 @@
+{
+  "verdict": "APPROVED",
+  "findings": [
+    "Missing loading state during login/register — AuthContext doesn't set `loading: true` during login or register operations (only during session restore). Add `setLoading(true)` at the start of `login` and `register` methods, and `setLoading(false)` in a finally block, so the UI can disable the submit button and show \"Processing...\" during form submission. Without this, users can double-click the button and fire multiple API calls. (confirmed)",
+    "Unverified email 403 handling — If the backend returns 403 for unverified email on login, the error message may not be helpful, and there's no affordance to resend the verification email. Consider special-casing 403 errors in the login flow to show a \"Resend verification email\" button, or ensure the backend returns a clear error message like \"Please verify your email first. Check your inbox or click here to resend.\" (likely, depends on backend behavior)",
+    "TypeScript `any` escape hatches in auth service — `verifyEmail`, `resendVerification`, `forgotPassword`, and `resetPassword` use `AuthResponse<any>` instead of a more precise type like `AuthResponse<{}>` or `AuthResponse<null>`. The `apiFetch` function also has a default generic of `any`. These aren't causing runtime issues since call sites specify type parameters, but they weaken type safety. Replace `any` with `{}` or `null` where the response data is trivial. (confirmed, low severity)",
+    "Dashboard doesn't guard against null user — The Dashboard component uses `user?.name || 'User'` and `user?.email || ''` as fallbacks, but doesn't check if `user` is null before rendering. If the app state is corrupted (e.g., someone manually sets `page` to 'dashboard' without logging in), the Dashboard will render with broken state. Add a guard in App.tsx: `page === 'dashboard' && user ? <Dashboard ...> : null` or redirect to login if `!user`. (confirmed, low severity)"
+  ],
+  "reviewDoc": "d:\\my project\\Jaggery D2C Website\\.agents\\tasks\\2025-01-16-192345-review.md"
+}

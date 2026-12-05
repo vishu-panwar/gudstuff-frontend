@@ -1,0 +1,10 @@
+{
+  "description": "A direct-to-consumer storefront for a jaggery brand, helping shoppers explore and buy natural jaggery products online.",
+  "robots": {
+    "index": false
+  },
+  "accessibility": {
+    "addBypassLinks": false,
+    "ignoreReducedMotion": false
+  }
+}
