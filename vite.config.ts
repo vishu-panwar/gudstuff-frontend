@@ -4,8 +4,23 @@ import tailwindcss from '@tailwindcss/vite'
 import fs from 'node:fs'
 import path from 'node:path'
 
-import siteConfiguration from '../.figma/make/site.json'
+// Load site configuration with fallback for separate frontend deployments
+let siteConfiguration: any = {
+  description: "A direct-to-consumer storefront for a jaggery brand, helping shoppers explore and buy natural jaggery products online.",
+  robots: { index: false },
+  accessibility: { addBypassLinks: false, ignoreReducedMotion: false }
+}
 
+try {
+  const siteConfigPath = path.resolve(__dirname, '../.figma/make/site.json')
+  if (fs.existsSync(siteConfigPath)) {
+    const fileContent = fs.readFileSync(siteConfigPath, 'utf8')
+    siteConfiguration = { ...siteConfiguration, ...JSON.parse(fileContent) }
+  }
+} catch {
+  // Fallback config used when .figma/make/site.json is not available
+  // This allows the app to build independently
+}
 
 // Vite config — https://vitejs.dev/config/
 export default defineConfig(({ mode }) => {
