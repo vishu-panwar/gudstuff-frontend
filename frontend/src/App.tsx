@@ -6,23 +6,9 @@ import shopHeroImage from './assets/shop-hero.png'
 import Icon from "./components/common/Icon"
 import { useAuth } from './context/AuthContext'
 import * as dashboardService from './services/dashboard.service'
+import * as productService from './services/product.service'
 import { VerifyEmailPage } from './pages/VerifyEmail'
 import { AdminDashboard } from './components/AdminDashboard'
-
-const products = [
-  { name: 'Classic Jaggery Cubes', hindi: 'देसी गुड़ के टुकड़े', note: 'Rich, earthy & melt-in-mouth', price: 249, size: '500g', tone: 'gold', inStock: true, category: 'Everyday Gud' },
-  { name: 'Jaggery Powder', hindi: 'बारीक गुड़ शक्कर', note: 'Your everyday sugar swap', price: 229, size: '500g', tone: 'green', inStock: true, category: 'Everyday Gud' },
-  { name: 'Soft Kolhapuri Gud', hindi: 'नरम कोल्हापुरी गुड़', note: 'Deep caramel, soft texture', price: 279, size: '500g', tone: 'orange', inStock: true, category: 'Everyday Gud' },
-  { name: 'Organic Cane Blocks', hindi: 'जैविक गन्ना गुड़', note: 'Bold, rustic & traditionally made', price: 319, size: '750g', tone: 'rose', inStock: true, category: 'Everyday Gud' },
-  { name: 'Ginger Jaggery Bites', hindi: 'सोंठ गुड़ बाइट्स', note: 'Warm spice, clean energy', price: 199, size: '250g', tone: 'orange', inStock: true, category: 'Functional Bites' },
-  { name: 'Turmeric Pepper Gud', hindi: 'हल्दी काली मिर्च गुड़', note: 'Golden comfort for every season', price: 219, size: '250g', tone: 'gold', inStock: true, category: 'Functional Bites' },
-  { name: 'Ajwain Digestive Bites', hindi: 'अजवाइन पाचक बाइट्स', note: 'A comforting post-meal ritual', price: 189, size: '200g', tone: 'green', inStock: true, category: 'Functional Bites' },
-  { name: 'Sesame Gud Chikki', hindi: 'तिल गुड़ चिक्की', note: 'Nutty, crisp & nostalgic', price: 179, size: '200g', tone: 'rose', inStock: true, category: 'Wholesome Treats' },
-  { name: 'Peanut Gud Chikki', hindi: 'मूंगफली गुड़ पट्टी', note: 'Protein-rich desi crunch', price: 169, size: '200g', tone: 'gold', inStock: true, category: 'Wholesome Treats' },
-  { name: 'Coconut Jaggery Laddoo', hindi: 'नारियल गुड़ लड्डू', note: 'Soft, tropical & naturally sweet', price: 299, size: '240g', tone: 'green', inStock: true, category: 'Wholesome Treats' },
-  { name: 'Morning Gud Gift Box', hindi: 'सुप्रभात उपहार पेटी', note: 'Everyday wellness, beautifully packed', price: 799, size: '4 products', tone: 'orange', inStock: false, category: 'Gift Boxes' },
-  { name: 'Parampara Celebration Box', hindi: 'परंपरा उत्सव पेटी', note: 'A grand assortment of Indian sweetness', price: 1199, size: '7 products', tone: 'rose', inStock: false, category: 'Gift Boxes' },
-]
 
 const benefits = [
   ['leaf', 'खेत से सीधा'],
@@ -59,7 +45,26 @@ function ShopPage({ addToCart, goHome, goContact }: { addToCart: (name: string) 
   const categoryLabels: Record<string, string> = { 'All Products': 'सभी / All', 'Everyday Gud': 'रोज़ का गुड़', 'Functional Bites': 'Sehat Bites', 'Wholesome Treats': 'देसी Treats', 'Gift Boxes': 'उपहार / Gifts' }
   const [activeCategory, setActiveCategory] = useState('All Products')
   const [favorites, setFavorites] = useState<Set<string>>(new Set())
+  const [products, setProducts] = useState<productService.Product[]>([])
+  const [loading, setLoading] = useState(true)
+  
   const visibleProducts = activeCategory === 'All Products' ? products : products.filter((product) => product.category === activeCategory)
+
+  // Fetch products on mount
+  useEffect(() => {
+    const loadProducts = async () => {
+      try {
+        setLoading(true)
+        const data = await productService.fetchProducts()
+        setProducts(data)
+      } catch (error) {
+        console.error('Failed to load products:', error)
+      } finally {
+        setLoading(false)
+      }
+    }
+    loadProducts()
+  }, [])
 
   const toggleFavorite = (productName: string) => {
     setFavorites((prev) => {
@@ -75,27 +80,6 @@ function ShopPage({ addToCart, goHome, goContact }: { addToCart: (name: string) 
 
   return (
     <div className="shop-page">
-      <section className="shop-hero">
-        <div>
-          <button className="breadcrumb" onClick={goHome}>मुखपृष्ठ <span>/</span> हमारी दुकान</button>
-          <p className="eyebrow">THE GUD SHOP • खेत से आपके घर तक</p>
-          <h1>अच्छी सेहत की<br /><em>मीठी शुरुआत।</em></h1>
-          <p>Farm-fresh gud, clean ingredients aur India ki purani samajh—beautifully packed for today.</p>
-          <div className="shop-hero-chips"><span><Icon name="leaf" />100% traceable</span><span><Icon name="truck" />Pan-India delivery</span></div>
-        </div>
-        <div className="shop-hero-art">
-          <img src={shopHeroImage} alt="Golden jaggery cubes, jaggery powder, sugarcane and chai in warm morning light" />
-          <div className="shop-photo-label"><span>खेत से सीधा</span><strong>Pure by nature.</strong></div>
-        </div>
-      </section>
-
-      <section className="shop-trust">
-        <div><strong>01</strong><span><b>खेत से सीधा</b>Traceable sugarcane</span></div>
-        <div><strong>02</strong><span><b>रसायन मुक्त</b>No sulphur added</span></div>
-        <div><strong>03</strong><span><b>धीमी आँच</b>Small-batch cooked</span></div>
-        <div><strong>04</strong><span><b>साफ़ पैकिंग</b>Safe & thoughtful</span></div>
-      </section>
-
       <section className="catalogue section">
         <div className="catalogue-heading">
           <div><p className="eyebrow">पूरा संग्रह • The complete collection</p><h2>अपनी मिठास <em>चुनिए।</em></h2><p>{visibleProducts.length} products, thoughtfully crafted for you</p></div>
@@ -130,18 +114,42 @@ function ShopPage({ addToCart, goHome, goContact }: { addToCart: (name: string) 
                   )}
                 </button>
                 <span className="product-number">{String(index + 1).padStart(2, '0')}</span>
-                <div className="product-halo" /><Pack tone={product.tone} title={product.name.replace('Jaggery', '').replace('Gud', '').trim()} />
-                <button className="quick-add" onClick={() => addToCart(product.name)} aria-label={`Add ${product.name}`}>+</button>
+                <div className="product-halo" />
+                {product.image ? (
+                  <div style={{ position: 'relative', width: '100%', height: '100%', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                    <img 
+                      src={product.image} 
+                      alt={product.name} 
+                      style={{ 
+                        maxWidth: '80%', 
+                        maxHeight: '80%', 
+                        objectFit: 'contain',
+                        filter: 'drop-shadow(0 6px 12px rgba(0,0,0,0.2))'
+                      }} 
+                    />
+                  </div>
+                ) : (
+                  <Pack tone={product.tone} title={product.name.replace('Jaggery', '').replace('Gud', '').trim()} />
+                )}
               </div>
               <div className="shop-product-info">
-                <div className="shop-card-meta"><small>{product.category}</small><span>★ 4.{9 - (index % 2)}</span></div>
                 <h3>{product.name}</h3><h4>{product.hindi}</h4>
-                <p>{product.note}</p>
-                <div>
-                  <strong>₹{product.price}<small>{product.size}</small></strong>
+                <div className="shop-card-bottom">
+                  <div className="price-display">
+                    <span className="currency">₹</span>
+                    <span className="amount">{product.price}</span>
+                  </div>
                   <div className="shop-card-actions">
                     <button className="details-btn" onClick={() => alert(`Details for ${product.name} coming soon!`)}>Details</button>
-                    <button onClick={() => addToCart(product.name)}>Bag mein daalein <Icon name="bag" /></button>
+                    <button 
+                      className="add-to-bag-btn" 
+                      onClick={() => addToCart(product.name)}
+                      disabled={!product.inStock}
+                      style={{ opacity: product.inStock ? 1 : 0.6, cursor: product.inStock ? 'pointer' : 'not-allowed' }}
+                    >
+                      {product.inStock ? 'Bag mein daalein' : 'Out of Stock'}
+                      <Icon name="bag" />
+                    </button>
                   </div>
                 </div>
               </div>
@@ -582,6 +590,24 @@ export default function App() {
   const [openFaq, setOpenFaq] = useState(0)
   const [successMessage, setSuccessMessage] = useState<string | null>(null)
   const [favorites, setFavorites] = useState<Set<string>>(new Set())
+  const [products, setProducts] = useState<productService.Product[]>([])
+  const [productsLoading, setProductsLoading] = useState(true)
+
+  // Fetch products on mount
+  useEffect(() => {
+    const loadProducts = async () => {
+      try {
+        setProductsLoading(true)
+        const data = await productService.fetchProducts()
+        setProducts(data)
+      } catch (error) {
+        console.error('Failed to load products:', error)
+      } finally {
+        setProductsLoading(false)
+      }
+    }
+    loadProducts()
+  }, [])
 
   const toggleFavorite = (productName: string) => {
     setFavorites((prev) => {
@@ -789,15 +815,36 @@ export default function App() {
                   )}
                 </button>
                 <div className="grain grain-one" /><div className="grain grain-two" />
-                <Pack tone={product.tone} title={product.name.replace('Jaggery', '').trim()} />
+                {product.image ? (
+                  <div style={{ position: 'relative', width: '100%', height: '100%', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                    <img 
+                      src={product.image} 
+                      alt={product.name} 
+                      style={{ 
+                        maxWidth: '85%', 
+                        maxHeight: '85%', 
+                        objectFit: 'contain',
+                        filter: 'drop-shadow(0 4px 8px rgba(0,0,0,0.15))'
+                      }} 
+                    />
+                  </div>
+                ) : (
+                  <Pack tone={product.tone} title={product.name.replace('Jaggery', '').replace('Gud', '').trim()} />
+                )}
               </div>
               <div className="product-info">
-                <div><h3>{product.name}</h3><p>{product.note}</p><span>{product.size}</span></div>
+                <h3>{product.name}</h3><h4>{product.hindi}</h4>
                 <div className="product-buy">
-                  <strong>₹{product.price}</strong>
+                  <div className="price-display">
+                    <span className="currency">₹</span>
+                    <span className="amount">{product.price}</span>
+                  </div>
                   <div className="product-actions">
                     <button className="details-btn" onClick={() => alert(`Details for ${product.name} coming soon!`)}>Details</button>
-                    <button onClick={() => addToCart(product.name)}>Bag mein +</button>
+                    <button className="add-to-bag-btn" onClick={() => addToCart(product.name)} disabled={!product.inStock}>
+                      {product.inStock ? 'Bag mein daalein' : 'Out of Stock'}
+                      <Icon name="bag" />
+                    </button>
                   </div>
                 </div>
               </div>
